@@ -1,0 +1,6 @@
+main
+main-debug
+*.o
+.vscode/
+.idea/
+cmake-build-*/
