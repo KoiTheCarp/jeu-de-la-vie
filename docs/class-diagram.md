@@ -1,3 +1,5 @@
+
+'''mermaid
 classDiagram
     direction TB
 
@@ -670,4 +672,4 @@ classDiagram
     ConsoleRunner ..> Game : uses
     ConsoleRunner ..> GridIO : uses
     SfmlGuiRunner ..> Game : uses
-    
+    '''
