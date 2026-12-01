@@ -2,191 +2,191 @@
 classDiagram
     direction TB
 
-    class CellState {
-        <<abstract>>
-        +isAlive()* bool
-        +isMutable()* bool
-        +clone()* unique_ptr~CellState~
+    class EtatCellule {
+        <<abstraite>>
+        +estVivante()* bool
+        +estModifiable()* bool
+        +cloner()* unique_ptr~EtatCellule~
     }
 
-    class AliveState {
-        +isAlive() bool
-        +isMutable() bool
-        +clone() unique_ptr~CellState~
+    class EtatVivant {
+        +estVivante() bool
+        +estModifiable() bool
+        +cloner() unique_ptr~EtatCellule~
     }
 
-    class DeadState {
-        +isAlive() bool
-        +isMutable() bool
-        +clone() unique_ptr~CellState~
+    class EtatMort {
+        +estVivante() bool
+        +estModifiable() bool
+        +cloner() unique_ptr~EtatCellule~
     }
 
-    class ObstacleAliveState {
-        +isAlive() bool
-        +isMutable() bool
-        +clone() unique_ptr~CellState~
+    class EtatObstacleVivant {
+        +estVivante() bool
+        +estModifiable() bool
+        +cloner() unique_ptr~EtatCellule~
     }
 
-    class ObstacleDeadState {
-        +isAlive() bool
-        +isMutable() bool
-        +clone() unique_ptr~CellState~
+    class EtatObstacleMort {
+        +estVivante() bool
+        +estModifiable() bool
+        +cloner() unique_ptr~EtatCellule~
     }
 
-    CellState <|-- AliveState
-    CellState <|-- DeadState
-    CellState <|-- ObstacleAliveState
-    CellState <|-- ObstacleDeadState
+    EtatCellule <|-- EtatVivant
+    EtatCellule <|-- EtatMort
+    EtatCellule <|-- EtatObstacleVivant
+    EtatCellule <|-- EtatObstacleMort
 
-    class Cell {
-        -unique_ptr~CellState~ state_
-        +isAlive() bool
-        +isMutable() bool
-        +setState(unique_ptr~CellState~ state) void
+    class Cellule {
+        -unique_ptr~EtatCellule~ etat_
+        +estVivante() bool
+        +estModifiable() bool
+        +changerEtat(unique_ptr~EtatCellule~ etat) void
     }
 
-    Cell *-- CellState : state_
+    Cellule *-- EtatCellule : etat_
 
-    class RuleSet {
-        <<abstract>>
-        +computeNextState(bool currentlyAlive, int aliveNeighbors)* unique_ptr~CellState~
+    class RegleCalcul {
+        <<abstraite>>
+        +calculerEtatSuivant(bool estVivante, int voisinesVivantes)* unique_ptr~EtatCellule~
     }
 
-    class ConwayRuleSet {
-        +computeNextState(bool currentlyAlive, int aliveNeighbors) unique_ptr~CellState~
+    class RegleConway {
+        +calculerEtatSuivant(bool estVivante, int voisinesVivantes) unique_ptr~EtatCellule~
     }
 
-    RuleSet <|-- ConwayRuleSet
+    RegleCalcul <|-- RegleConway
 
-    class NeighborStrategy {
-        <<abstract>>
-        +countAliveNeighbors(const Grid& grid, int row, int col)* int
+    class Voisinage {
+        <<abstraite>>
+        +compterVoisinesVivantes(const Grille& grille, int ligne, int colonne)* int
     }
 
-    class BoundedNeighborStrategy {
-        +countAliveNeighbors(const Grid& grid, int row, int col) int
+    class VoisinageBorne {
+        +compterVoisinesVivantes(const Grille& grille, int ligne, int colonne) int
     }
 
-    class ToroidalNeighborStrategy {
-        +countAliveNeighbors(const Grid& grid, int row, int col) int
+    class VoisinageTorique {
+        +compterVoisinesVivantes(const Grille& grille, int ligne, int colonne) int
     }
 
-    NeighborStrategy <|-- BoundedNeighborStrategy
-    NeighborStrategy <|-- ToroidalNeighborStrategy
+    Voisinage <|-- VoisinageBorne
+    Voisinage <|-- VoisinageTorique
 
-    class GridUpdateStrategy {
-        <<abstract>>
-        +updateGrid(const Grid& current, Grid& next, const RuleSet& rules, const NeighborStrategy& neighbors)* void
+    class MiseAJourGrille {
+        <<abstraite>>
+        +mettreAJour(const Grille& actuelle, Grille& suivante, const RegleCalcul& regle, const Voisinage& voisinage)* void
     }
 
-    class SequentialGridUpdate {
-        +updateGrid(const Grid& current, Grid& next, const RuleSet& rules, const NeighborStrategy& neighbors) void
+    class MiseAJourSequentielle {
+        +mettreAJour(const Grille& actuelle, Grille& suivante, const RegleCalcul& regle, const Voisinage& voisinage) void
     }
 
-    class ParallelGridUpdate {
-        -int threadCount_
-        +updateGrid(const Grid& current, Grid& next, const RuleSet& rules, const NeighborStrategy& neighbors) void
+    class MiseAJourParallele {
+        -int nombreThreads_
+        +mettreAJour(const Grille& actuelle, Grille& suivante, const RegleCalcul& regle, const Voisinage& voisinage) void
     }
 
-    GridUpdateStrategy <|-- SequentialGridUpdate
-    GridUpdateStrategy <|-- ParallelGridUpdate
+    MiseAJourGrille <|-- MiseAJourSequentielle
+    MiseAJourGrille <|-- MiseAJourParallele
 
-    class Pattern {
-        -string name_
-        -int width_
-        -int height_
-        -vector~vector~int~~ matrix_
-        +getName() const string&
-        +getMatrix() const vector~vector~int~~&
+    class Motif {
+        -string nom_
+        -int largeur_
+        -int hauteur_
+        -vector~vector~int~~ matrice_
+        +nom() const string&
+        +matrice() const vector~vector~int~~&
     }
 
-    class PatternLibrary {
-        -map~sf::Keyboard::Key, Pattern~ patternsByKey_
-        +registerPattern(sf::Keyboard::Key key, Pattern pattern) void
-        +getPattern(sf::Keyboard::Key key) const Pattern*
+    class BibliothequeMotifs {
+        -map~sf::Keyboard::Key, Motif~ motifsParTouche_
+        +ajouterMotif(sf::Keyboard::Key touche, Motif motif) void
+        +motif(sf::Keyboard::Key touche) const Motif*
     }
 
-    PatternLibrary *-- "0..*" Pattern : patterns_
+    BibliothequeMotifs *-- "0..*" Motif : motifsParTouche_
 
-    class Grid {
-        -int rows_
-        -int cols_
-        -vector~vector~Cell~~ cells_
-        +Grid(int rows, int cols)
-        +getRows() int
-        +getCols() int
-        +getCell(int r, int c) const Cell&
-        +setCellState(int r, int c, unique_ptr~CellState~ state) void
-        +applyPattern(const Pattern& pattern, int topRow, int leftCol) void
-        +equals(const Grid& other) const bool
+    class Grille {
+        -int nbLignes_
+        -int nbColonnes_
+        -vector~vector~Cellule~~ cellules_
+        +Grille(int nbLignes, int nbColonnes)
+        +nbLignes() int
+        +nbColonnes() int
+        +cellule(int ligne, int colonne) const Cellule&
+        +changerEtatCellule(int ligne, int colonne, unique_ptr~EtatCellule~ etat) void
+        +appliquerMotif(const Motif& motif, int ligneHaut, int colonneGauche) void
+        +estEgale(const Grille& autre) const bool
     }
 
-    Grid *-- "1..*" Cell : cells_
-    Grid ..> Pattern : applies
+    Grille *-- "1..*" Cellule : cellules_
+    Grille ..> Motif : applique
 
-    class GridIO {
-        +loadFromFile(const string& path) Grid
-        +saveIteration(const Grid& grid, const string& outputDir, int iteration) void
+    class FichierGrille {
+        +charger(const string& chemin) Grille
+        +sauvegarderIteration(const Grille& grille, const string& dossierSortie, int iteration) void
     }
 
-    note for GridIO "Fichier : 0 = morte, 1 = vivante. Bonus : 2 = obstacle mort, 3 = obstacle vivant. En sortie, 0 ou 1 selon isAlive()."
+    note for FichierGrille "Fichier : 0 = morte, 1 = vivante. Bonus : 2 = obstacle mort, 3 = obstacle vivant. En sortie, 0 ou 1 selon estVivante()."
 
-    class Game {
-        -Grid current_
-        -Grid next_
-        -unique_ptr~RuleSet~ rules_
-        -unique_ptr~NeighborStrategy~ neighbors_
-        -unique_ptr~GridUpdateStrategy~ updater_
-        -int maxIterations_
-        -int currentIteration_
-        +Game(Grid initial, unique_ptr~RuleSet~ rules, unique_ptr~NeighborStrategy~ neighbors, unique_ptr~GridUpdateStrategy~ updater, int maxIterations)
-        +step() bool
-        +isFinished() const bool
-        +getGrid() const Grid&
-        +applyPattern(const Pattern& pattern, int row, int col) void
+    class JeuDeLaVie {
+        -Grille actuelle_
+        -Grille suivante_
+        -unique_ptr~RegleCalcul~ regle_
+        -unique_ptr~Voisinage~ voisinage_
+        -unique_ptr~MiseAJourGrille~ miseAJour_
+        -int iterationsMax_
+        -int iterationCourante_
+        +JeuDeLaVie(Grille initiale, unique_ptr~RegleCalcul~ regle, unique_ptr~Voisinage~ voisinage, unique_ptr~MiseAJourGrille~ miseAJour, int iterationsMax)
+        +avancer() bool
+        +estTermine() const bool
+        +grille() const Grille&
+        +appliquerMotif(const Motif& motif, int ligne, int colonne) void
     }
 
-    note for Game "getGrid() renvoie current_. step() calcule next_ à partir de current_, puis échange les deux. Grille stable quand current_.equals(next_)."
+    note for JeuDeLaVie "grille() renvoie actuelle_. avancer() calcule suivante_ à partir de actuelle_, puis échange les deux. Grille stable quand actuelle_.estEgale(suivante_)."
 
-    Game *-- "2" Grid : current_, next_
-    Game *-- RuleSet : rules_
-    Game *-- NeighborStrategy : neighbors_
-    Game *-- GridUpdateStrategy : updater_
-    Game ..> Pattern : applies
+    JeuDeLaVie *-- "2" Grille : actuelle_, suivante_
+    JeuDeLaVie *-- RegleCalcul : regle_
+    JeuDeLaVie *-- Voisinage : voisinage_
+    JeuDeLaVie *-- MiseAJourGrille : miseAJour_
+    JeuDeLaVie ..> Motif : applique
 
-    class Runner {
-        <<abstract>>
-        +run(Game& game)* void
+    class Mode {
+        <<abstraite>>
+        +lancer(JeuDeLaVie& jeu)* void
     }
 
-    Runner <|-- ConsoleRunner
-    Runner <|-- SfmlGuiRunner
-    Runner ..> Game : uses
+    Mode <|-- ModeConsole
+    Mode <|-- ModeGraphique
+    Mode ..> JeuDeLaVie : utilise
 
-    class ConsoleRunner {
-        -string outputDir_
-        +ConsoleRunner(string outputDir)
-        +run(Game& game) void
+    class ModeConsole {
+        -string dossierSortie_
+        +ModeConsole(string dossierSortie)
+        +lancer(JeuDeLaVie& jeu) void
     }
 
-    note for ConsoleRunner "run() boucle tant que !game.isFinished()"
+    note for ModeConsole "lancer() boucle tant que !jeu.estTermine()"
 
-    class SfmlGuiRunner {
-        -float stepDelaySeconds_
-        -PatternLibrary patterns_
-        +run(Game& game) void
-        -handleEvents(sf::RenderWindow& window, Game& game) void
-        -render(sf::RenderWindow& window, const Grid& grid) void
+    class ModeGraphique {
+        -float delaiSecondes_
+        -BibliothequeMotifs motifs_
+        +lancer(JeuDeLaVie& jeu) void
+        -gererEvenements(sf::RenderWindow& fenetre, JeuDeLaVie& jeu) void
+        -afficher(sf::RenderWindow& fenetre, const Grille& grille) void
     }
 
-    SfmlGuiRunner *-- PatternLibrary : patterns_
-    ConsoleRunner ..> GridIO : uses
+    ModeGraphique *-- BibliothequeMotifs : motifs_
+    ModeConsole ..> FichierGrille : utilise
 
-    class GameTester {
-        +runTest(Grid initial, Grid expected, int n) bool
+    class TestsUnitaires {
+        +lancerTest(Grille initiale, Grille attendue, int n) bool
     }
 
-    GameTester ..> Game : uses
-    GameTester ..> Grid : uses
+    TestsUnitaires ..> JeuDeLaVie : utilise
+    TestsUnitaires ..> Grille : utilise
 
 ```
