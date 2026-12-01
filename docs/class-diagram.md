@@ -39,11 +39,7 @@ classDiagram
     CellState <|-- ObstacleDeadState
 
     class Cell {
-        -int row_
-        -int col_
         -unique_ptr~CellState~ state_
-        +getRow() int
-        +getCol() int
         +isAlive() bool
         +isMutable() bool
         +setState(unique_ptr~CellState~ state) void
@@ -80,16 +76,16 @@ classDiagram
 
     class GridUpdateStrategy {
         <<abstract>>
-        +updateGrid(Grid& currentGrid, Grid& nextGrid, const RuleSet& rules)* void
+        +updateGrid(const Grid& current, Grid& next, const RuleSet& rules, const NeighborStrategy& neighbors)* void
     }
 
     class SequentialGridUpdate {
-        +updateGrid(Grid& currentGrid, Grid& nextGrid, const RuleSet& rules) void
+        +updateGrid(const Grid& current, Grid& next, const RuleSet& rules, const NeighborStrategy& neighbors) void
     }
 
     class ParallelGridUpdate {
         -int threadCount_
-        +updateGrid(Grid& currentGrid, Grid& nextGrid, const RuleSet& rules) void
+        +updateGrid(const Grid& current, Grid& next, const RuleSet& rules, const NeighborStrategy& neighbors) void
     }
 
     GridUpdateStrategy <|-- SequentialGridUpdate
@@ -116,20 +112,16 @@ classDiagram
         -int rows_
         -int cols_
         -vector~vector~Cell~~ cells_
-        -unique_ptr~NeighborStrategy~ neighborStrategy_
-        -unique_ptr~GridUpdateStrategy~ updateStrategy_
+        +Grid(int rows, int cols)
         +getRows() int
         +getCols() int
         +getCell(int r, int c) const Cell&
         +setCellState(int r, int c, unique_ptr~CellState~ state) void
         +applyPattern(const Pattern& pattern, int topRow, int leftCol) void
-        +computeNextGeneration(const RuleSet& rules) Grid
         +equals(const Grid& other) const bool
     }
 
     Grid *-- "1..*" Cell : cells_
-    Grid o-- NeighborStrategy : neighborStrategy_
-    Grid o-- GridUpdateStrategy : updateStrategy_
     Grid ..> Pattern : applies
 
     class GridIO {
@@ -137,23 +129,47 @@ classDiagram
         +saveIteration(const Grid& grid, const string& outputDir, int iteration) void
     }
 
+    note for GridIO "Fichier : 0 = morte, 1 = vivante. Bonus : 2 = obstacle mort, 3 = obstacle vivant. En sortie, 0 ou 1 selon isAlive()."
+
     class Game {
-        -Grid grid_
+        -Grid current_
+        -Grid next_
         -unique_ptr~RuleSet~ rules_
+        -unique_ptr~NeighborStrategy~ neighbors_
+        -unique_ptr~GridUpdateStrategy~ updater_
         -int maxIterations_
         -int currentIteration_
+        +Game(Grid initial, unique_ptr~RuleSet~ rules, unique_ptr~NeighborStrategy~ neighbors, unique_ptr~GridUpdateStrategy~ updater, int maxIterations)
         +step() bool
         +isFinished() const bool
         +getGrid() const Grid&
-        +getMutableGrid() Grid&
+        +applyPattern(const Pattern& pattern, int row, int col) void
     }
 
-    Game *-- Grid : grid_
-    Game o-- RuleSet : rules_
+    note for Game "getGrid() renvoie current_. step() calcule next_ à partir de current_, puis échange les deux. Grille stable quand current_.equals(next_)."
+
+    Game *-- "2" Grid : current_, next_
+    Game *-- RuleSet : rules_
+    Game *-- NeighborStrategy : neighbors_
+    Game *-- GridUpdateStrategy : updater_
+    Game ..> Pattern : applies
+
+    class Runner {
+        <<abstract>>
+        +run(Game& game)* void
+    }
+
+    Runner <|-- ConsoleRunner
+    Runner <|-- SfmlGuiRunner
+    Runner ..> Game : uses
 
     class ConsoleRunner {
-        +run(Game& game, const string& inputFilePath, int iterations) void
+        -string outputDir_
+        +ConsoleRunner(string outputDir)
+        +run(Game& game) void
     }
+
+    note for ConsoleRunner "run() boucle tant que !game.isFinished()"
 
     class SfmlGuiRunner {
         -float stepDelaySeconds_
@@ -164,7 +180,13 @@ classDiagram
     }
 
     SfmlGuiRunner *-- PatternLibrary : patterns_
-    ConsoleRunner ..> Game : uses
     ConsoleRunner ..> GridIO : uses
-    SfmlGuiRunner ..> Game : uses
+
+    class GameTester {
+        +runTest(Grid initial, Grid expected, int n) bool
+    }
+
+    GameTester ..> Game : uses
+    GameTester ..> Grid : uses
+
 ```
