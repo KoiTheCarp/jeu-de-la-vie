@@ -51,4 +51,4 @@ class JeuDeLaVie {
         int iterationsMax_;             // Nombre maximal d'itérations autorisées
         int iterationsCourante_;        // Compteur d'itérations déjà effectuées
                   
-}
+};

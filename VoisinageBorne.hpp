@@ -10,4 +10,4 @@ class VoisinageBorne : public Voisinage{      // Stratégie de voisinage borné 
 
         int compterVoisinesVivantes(const Grille& grille, int ligne, int colonne) const override;    // 'override' garantit que la signature correspond bien à la méthode virtuelle de Voisinage.
 
-}
+};
