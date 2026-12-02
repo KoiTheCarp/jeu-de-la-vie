@@ -8,4 +8,4 @@ class EtatCellule {
         virtual bool estModifiable() const = 0;
         virtual std::unique_ptr<EtatCellule> cloner() const = 0;
         virtual ~EtatCellule() {}
-};
+};  
