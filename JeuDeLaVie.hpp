@@ -40,7 +40,7 @@ class JeuDeLaVie {
         const Grille& grille () const;
 
         // Applique un motif sur la grille courante à la position (ligne, colonne).
-        void appliquerMotif(const Motif& motif, int ligne, int colonne):
+        void appliquerMotif(const Motif& motif, int ligne, int colonne);
 
     private: 
         Grille actuelle_;       // Grille affichée / utilisée à l'étape courante
