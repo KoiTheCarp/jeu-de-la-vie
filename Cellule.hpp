@@ -10,5 +10,7 @@ public:
         bool estVivante() const;
         bool estModifiable() const;
         void changerEtat(std::unique_ptr<EtatCellule> etat) ;
+        Cellule(const Cellule& autre);
+        Cellule();
 
 };
