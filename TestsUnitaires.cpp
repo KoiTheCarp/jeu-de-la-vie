@@ -41,12 +41,15 @@ bool TestsUnitaires::lancerTousLesTests(const std::string& dossierTests) const {
 
         // - clignotant : oscille avec une période de 2 (horizontal -> vertical -> horizontal) ;
         // - bloc : figure stable, ne change jamais ;
-        // - planeur : après 4 itérations, il a avancé d'une case en diagonale.
+        // - planeur : après 4 itérations, il a avancé d'une case en diagonale ;
+        // - obstacles (bonus) : un clignotant bloqué par un obstacle mort (2) là où une cellule
+        //   devrait naître, et un obstacle vivant (3) isolé qui devrait mourir mais reste vivant.
         const CasDeTest cas[] = {
                 {"clignotant, 1 iteration", "clignotant_initial.txt", "clignotant_attendu_1.txt", 1},
                 {"clignotant, 2 iterations", "clignotant_initial.txt", "clignotant_initial.txt", 2},
                 {"bloc, 5 iterations", "bloc.txt", "bloc.txt", 5},
                 {"planeur, 4 iterations", "planeur_initial.txt", "planeur_attendu_4.txt", 4},
+                {"obstacles, 1 iteration", "obstacles_initial.txt", "obstacles_attendu_1.txt", 1},
         };
 
         FichierGrille fichier;

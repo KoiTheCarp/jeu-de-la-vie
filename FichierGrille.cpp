@@ -5,6 +5,8 @@
 #include <memory>       // std::make_unique
 #include <stdexcept>    // std::runtime_error
 
+#include "EtatObstacleMort.hpp"
+#include "EtatObstacleVivant.hpp"
 #include "EtatVivant.hpp"
 
 Grille FichierGrille::charger(const std::string& chemin) const {
@@ -27,7 +29,8 @@ Grille FichierGrille::charger(const std::string& chemin) const {
         // (le constructeur par défaut de Cellule les crée mortes).
         Grille grille(nbLignes, nbColonnes);
 
-        // On lit la matrice case par case et on rend vivantes les cellules marquées 1.
+        // On lit la matrice case par case et on donne à chaque cellule l'état de son code :
+        // 0 = morte, 1 = vivante, 2 = obstacle mort, 3 = obstacle vivant (bonus).
         for (int ligne = 0; ligne < nbLignes; ++ligne) {
                 for (int colonne = 0; colonne < nbColonnes; ++colonne) {
                         int valeur = 0;
@@ -38,9 +41,13 @@ Grille FichierGrille::charger(const std::string& chemin) const {
                         if (valeur == 1) {
                                 // Le nouvel état est transféré à la grille, qui le donne à la cellule.
                                 grille.changerEtatCellule(ligne, colonne, std::make_unique<EtatVivant>());
+                        } else if (valeur == 2) {
+                                grille.changerEtatCellule(ligne, colonne, std::make_unique<EtatObstacleMort>());
+                        } else if (valeur == 3) {
+                                grille.changerEtatCellule(ligne, colonne, std::make_unique<EtatObstacleVivant>());
                         } else if (valeur != 0) {
                                 throw std::runtime_error("Valeur " + std::to_string(valeur) + " invalide dans "
-                                        + chemin + " : seuls 0 et 1 sont acceptés");
+                                        + chemin + " : seuls 0, 1, 2 et 3 sont acceptés");
                         }
                         // valeur == 0 : rien à faire, la cellule est déjà morte.
                 }

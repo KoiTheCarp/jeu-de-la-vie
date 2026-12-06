@@ -54,7 +54,7 @@ sequenceDiagram
                 regle-->>miseAJour: unique_ptr<EtatCellule>
                 miseAJour->>suivante: changerEtatCellule(ligne, colonne, etat)
             else obstacle (bonus)
-                miseAJour->>suivante: changerEtatCellule(ligne, colonne, copie de l'état via cloner())
+                Note over miseAJour,suivante: rien à faire : suivante_ a déjà l'obstacle au même endroit<br/>(les deux grilles partent de la même grille initiale et un obstacle ne change jamais)
             end
         end
 

@@ -14,7 +14,7 @@ public:
         bool lancerTest(Grille initiale, Grille attendue, int n) const;
 
         // Lance tous les tests à partir des fichiers du dossier dossierTests
-        // (clignotant, bloc, planeur), affiche le résultat de chacun
+        // (clignotant, bloc, planeur, obstacles), affiche le résultat de chacun
         // et renvoie vrai si tous réussissent.
         bool lancerTousLesTests(const std::string& dossierTests) const;
 };

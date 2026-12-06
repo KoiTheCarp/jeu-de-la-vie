@@ -36,7 +36,7 @@ flowchart TD
         a2 -- oui --> a3["voisinage_.compterVoisinesVivantes<br/>(actuelle_, ligne, colonne)"]
         a3 --> a4["regle_.calculerEtatSuivant<br/>(estVivante, voisinesVivantes)"]
         a4 --> a5["suivante_.changerEtatCellule<br/>(ligne, colonne, etat)"]
-        a2 -- "non (obstacle, bonus)" --> a6["copier l'état dans suivante_<br/>(cloner())"]
+        a2 -- "non (obstacle, bonus)" --> a6["ne rien changer :<br/>suivante_ a déjà l'obstacle"]
         a5 --> a1
         a6 --> a1
         a1 -- non --> a7["stable = actuelle_.estEgale(suivante_)"]
