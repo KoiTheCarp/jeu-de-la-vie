@@ -1,6 +1,6 @@
 # Diagramme d'activité — exécution du programme
 
-Construit à partir du diagramme de classes (`docs/diagramme-classes.md`) et de l'énoncé : du lancement à la fin du programme, en mode console et en mode graphique. Le détail d'une itération (`avancer()`) est en bas.
+Construit à partir du diagramme de classes (`document/diagramme-classes.md`) et de l'énoncé : du lancement à la fin du programme, en mode console et en mode graphique. Le détail d'une itération (`avancer()`) est en bas.
 
 ```mermaid
 flowchart TD
