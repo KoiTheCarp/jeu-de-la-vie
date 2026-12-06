@@ -1,6 +1,6 @@
 # Diagramme de séquence — mode console
 
-Construit à partir du diagramme de classes (`docs/class-diagram.md`) : mêmes classes, mêmes méthodes, mêmes attributs.
+Construit à partir du diagramme de classes (`docs/diagramme-classes.md`) : mêmes classes, mêmes méthodes, mêmes attributs.
 
 Scénario : le programme est lancé en mode console avec le chemin d'un fichier de grille. Il lit la grille, monte le jeu, puis enregistre chaque itération jusqu'à ce que le jeu soit terminé.
 
