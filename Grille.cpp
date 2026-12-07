@@ -8,7 +8,23 @@
 Grille::Grille(int nbLignes, int nbColonnes)
     : nbLignes_(nbLignes),
       nbColonnes_(nbColonnes),
-      cellules_(nbLignes, std::vector<Cellule>(nbColonnes)) {}  //construit le tableau 2D 
+      cellules_(nbLignes, std::vector<Cellule>(nbColonnes)) {}  //construit le tableau 2D
+
+// Constructeur de copie : copie les dimensions et chaque cellule (Cellule clone son état)
+Grille::Grille(const Grille& autre)
+    : nbLignes_(autre.nbLignes_),
+      nbColonnes_(autre.nbColonnes_),
+      cellules_(autre.cellules_) {}
+
+// Affectation par copie : même chose sur une grille qui existe déjà
+Grille& Grille::operator=(const Grille& autre) {
+    if (this != &autre) {
+        nbLignes_ = autre.nbLignes_;
+        nbColonnes_ = autre.nbColonnes_;
+        cellules_ = autre.cellules_;
+    }
+    return *this;
+}
 
 int Grille::nbLignes() const{       //renvoie le nombre de lignes
     return nbLignes_;
