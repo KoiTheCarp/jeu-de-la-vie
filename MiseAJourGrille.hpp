@@ -14,6 +14,6 @@ class MiseAJourGrille {
 // Calcule la grille 'suivante' à partir de 'actuelle'.
     // 'actuelle', 'regle' et 'voisinage' sont en lecture seule (const).
     // 'suivante' est modifiée sur place pour éviter de recréer une grille à chaque tour.
-        virtual void mettreAJour(const Grille& actuelle, Grillesuivante, const RegleCalcul& regle, const Voisinage& voisinage) = 0;
+        virtual void mettreAJour(const Grille& actuelle, Grille& suivante, const RegleCalcul& regle, const Voisinage& voisinage) = 0;
 
 };
