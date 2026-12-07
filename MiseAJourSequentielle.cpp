@@ -16,7 +16,7 @@ void MiseAJourSequentielle::mettreAJour(const Grille& actuelle,     //évite de 
 
     // Parcourt chaque case (i, j) de la grille actuelle
     for (int i = 0; i < nbLignes; ++i) {
-        for (int j = 0; j < nb!colonnes; ++j) {
+        for (int j = 0; j < nbColonnes; ++j) {
             const Cellules& cellActuelle = actuelle.cellule(i, j);
             const bool estVivante = cellActuelle.estVivante();
 
