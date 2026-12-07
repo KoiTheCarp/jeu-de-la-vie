@@ -3,60 +3,55 @@
 #include "MiseAJourGrille.hpp"
 #include "RegleCalcul.hpp"
 #include "Voisinage.hpp"
-#include "Mode.hpp"
 #include "Motif.hpp"
-#include <utility> 
+#include <utility>
 
-// Constructeur : reçoit la grille initiale et les stratégies en std::unique_ptr
-JeuDeLaVie:: JeuDeLaVie(Grille grilleInitiale,
-                        std::unique_ptr<MiseAJourGrille> miseAJour,
-                        std::unique_ptr<RegleCalcul> regle,
-                        std::unique_ptr<Voisinage> voisinage)
-        :grilleCourante_(std::move(grilleInitiale)),        //déplace grilleInitiale vers grilleCourante_ sans la copier.
-         grilleSuivante_(grilleCourante_.nbLignes(), grilleCourante_.nbColonnes()),     //initialise grilleSuivante_ avec exactement les mêmes dimensions que grilleCourante_.
-        //ransfère la propriété des pointeurs intelligents vers les attributs privés de JeuDeLaVie
-         miseAJour_(std::move(miseAJour)),
-         regle_(std::move(regle)),
-         voisinage_(std::move(voisinage)),
-         generation_(0) {}
+// Constructeur : reçoit la grille initiale, les stratégies en std::unique_ptr et le max d'itérations
+JeuDeLaVie::JeuDeLaVie(Grille initiale,
+                       std::unique_ptr<RegleCalcul> regle,
+                       std::unique_ptr<Voisinage> voisinage,
+                       std::unique_ptr<MiseAJourGrille> miseAJour,
+                       int iterationsMax)
+        : actuelle_(initiale),      // copie de la grille initiale
+          suivante_(std::move(initiale)),   // suivante_ part aussi de la grille initiale : les obstacles (jamais réécrits) y restent
+        // transfère la propriété des pointeurs intelligents vers les attributs privés de JeuDeLaVie
+          regle_(std::move(regle)),
+          voisinage_(std::move(voisinage)),
+          miseAJour_(std::move(miseAJour)),
+          iterationsMax_(iterationsMax),
+          iterationsCourante_(0) {}
 
 // Calcule une itération complète et fait avancer la grille courante.
-void JeuDeLaVie::etape() {
-    // Vérifie que les stratégies sont bien présentes avant de calculer
-    if (!miseAJour_ || !regle_ || !voisinage_) {
-        return;
+// Renvoie false si la partie était déjà finie (rien n'est calculé).
+bool JeuDeLaVie::avancer() {
+    // Vérifie que les stratégies sont bien présentes et que la partie n'est pas finie
+    if (!miseAJour_ || !regle_ || !voisinage_ || estTerminer()) {
+        return false;
     }
 
-    // Calcule l'état suivant dans grilleSuivante_ à partir de grilleCourante_
-    miseAJour_->mettreAJour(grilleCourante_, grilleSuivante_, *regle_, *voisinage_);
-   
-    std::swap(grilleCourante_, grilleSuivante_);        // Calcule l'état suivant dans grilleSuivante_ à partir de grilleCourante_
-    ++generation_;                                      // et grilleSuivante_ pourra être réutilisée au prochain tour sans réallocation.
+    // Calcule l'état suivant dans suivante_ à partir de actuelle_
+    miseAJour_->mettreAJour(actuelle_, suivante_, *regle_, *voisinage_);
+
+    std::swap(actuelle_, suivante_);    // actuelle_ devient la nouvelle grille, suivante_ garde l'ancienne
+    ++iterationsCourante_;              // suivante_ pourra être réutilisée au prochain tour sans réallocation.
+    return true;
 }
-// Exécute un nombre fixe d'étapes
-void JeuDeLaVie::executerIterations(int nbIterations) {
-    for (int i = 0; i < nbIterations; ++i) {
-        etape();
+
+// Fini si on a atteint le max d'itérations, ou si la grille n'a pas changé au dernier tour
+// (après l'échange, suivante_ contient la grille d'avant).
+bool JeuDeLaVie::estTerminer() const {
+    if (iterationsCourante_ >= iterationsMax_) {
+        return true;
     }
-
-}
-
-// Lance le mode d'exécution choisi
-void JeuDeLaVie::lancer(Mode& mode) {
-    mode.lancer(*this);
+    return iterationsCourante_ > 0 && actuelle_.estEgale(suivante_);
 }
 
 // Applique un motif sur la grille courante à la position
 void JeuDeLaVie::appliquerMotif(const Motif& motif, int ligne, int colonne) {
-    grilleCourante_.appliquerMotif(Motif, ligne, colonne); 
+    actuelle_.appliquerMotif(motif, ligne, colonne);
 }
 
 // Permet l'affichage ou l'inspection sans autoriser de modification directe
 const Grille& JeuDeLaVie::grille() const {
-    return grilleCourante_;
-}
-
-//renvoie le numéro de génération
-int JeuDeLaVie::generation() const{
-    return generation_;
+    return actuelle_;
 }
