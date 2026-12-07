@@ -26,7 +26,7 @@ void MiseAJourSequentielle::mettreAJour(const Grille& actuelle,     //évite de 
             }
 
             // Compte les voisines vivantes selon la stratégie choisie (borné, torique...)
-            const ubt voisineVivantes = voisinage.compterVoisinesVivantes(actuelle, i, j);
+            const int voisinesVivantes = voisinage.compterVoisinesVivantes(actuelle, i, j);
 
             // Calcule le nouvel état selon la règle
             auto nouvelEtat = regle.calculerEtatSuivant (estVivante, voisinesVivantes); 
