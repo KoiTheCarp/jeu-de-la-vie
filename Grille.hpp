@@ -11,7 +11,7 @@ class Grille {
 
     //Constructeur 
 
-        Grille(int nbLignes, int nbColonnes)   // Constructeur principal : crée une grille de (nbLignes x nbColonnes)
+        Grille(int nbLignes, int nbColonnes);   // Constructeur principal : crée une grille de (nbLignes x nbColonnes)
 
 
         Grille(const Grilles& autre);   // Constructeur de copie : crée une nouvelle grille en clonant les états
