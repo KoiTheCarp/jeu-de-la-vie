@@ -33,7 +33,7 @@ void Grille::changerEtatCellule(int ligne, int colonne, std::unique_ptr<EtatCell
 void Grille::appliquerMotif(const Motif& motif, int ligneHaut, int colonneGauche) {
     const auto& mat = motif.matrice();      //récupère une référence constante vers la matrice du motif sans la copier.
     for (std::size_t i=0; i< mat.size(); ++i) {         //parcourt les lignes du motif
-        for(std::size_t j=0; j< mat[i].=size(); ++j) {  //parcourt les colonnes du motif
+        for(std::size_t j=0; j< mat[i].size(); ++j) {  //parcourt les colonnes du motif
             int r = ligneHaut + static_cast<int>(i);        //calcule la ligne cible
             int c = colonneGauche + static_cast<int>(j);    //calcule la colonne cible
             if (r >= 0 && r < nbLignes_ && c >= 0 && c < nbColonnes_) {
