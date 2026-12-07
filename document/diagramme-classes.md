@@ -40,6 +40,9 @@ classDiagram
 
     class Cellule {
         -unique_ptr~EtatCellule~ etat_
+        +Cellule()
+        +Cellule(const Cellule& autre)
+        +operator=(const Cellule& autre) Cellule&
         +estVivante() bool
         +estModifiable() bool
         +changerEtat(unique_ptr~EtatCellule~ etat) void
@@ -85,6 +88,7 @@ classDiagram
 
     class MiseAJourParallele {
         -int nombreThreads_
+        +MiseAJourParallele(int nombreThreads = 4)
         +mettreAJour(const Grille& actuelle, Grille& suivante, const RegleCalcul& regle, const Voisinage& voisinage) void
     }
 
@@ -96,13 +100,14 @@ classDiagram
         -int largeur_
         -int hauteur_
         -vector~vector~int~~ matrice_
+        +Motif(const string& nom, const vector~vector~int~~& matrice)
         +nom() const string&
         +matrice() const vector~vector~int~~&
     }
 
     class BibliothequeMotifs {
         -map~sf::Keyboard::Key, Motif~ motifsParTouche_
-        +ajouterMotif(sf::Keyboard::Key touche, Motif motif) void
+        +ajouterMotif(sf::Keyboard::Key touche, const Motif& motif) void
         +motif(sf::Keyboard::Key touche) const Motif*
     }
 
@@ -113,12 +118,15 @@ classDiagram
         -int nbColonnes_
         -vector~vector~Cellule~~ cellules_
         +Grille(int nbLignes, int nbColonnes)
+        +Grille(const Grille& autre)
+        +operator=(const Grille& autre) Grille&
         +nbLignes() int
         +nbColonnes() int
         +cellule(int ligne, int colonne) const Cellule&
         +changerEtatCellule(int ligne, int colonne, unique_ptr~EtatCellule~ etat) void
         +appliquerMotif(const Motif& motif, int ligneHaut, int colonneGauche) void
         +estEgale(const Grille& autre) const bool
+        -estDansLesBornes(int ligne, int colonne) const bool
     }
 
     Grille *-- "1..*" Cellule : cellules_
@@ -138,7 +146,7 @@ classDiagram
         -unique_ptr~Voisinage~ voisinage_
         -unique_ptr~MiseAJourGrille~ miseAJour_
         -int iterationsMax_
-        -int iterationCourante_
+        -int iterationsCourante_
         +JeuDeLaVie(Grille initiale, unique_ptr~RegleCalcul~ regle, unique_ptr~Voisinage~ voisinage, unique_ptr~MiseAJourGrille~ miseAJour, int iterationsMax)
         +avancer() bool
         +estTerminer() const bool
@@ -146,7 +154,7 @@ classDiagram
         +appliquerMotif(const Motif& motif, int ligne, int colonne) void
     }
 
-    note for JeuDeLaVie "grille() renvoie actuelle_. avancer() calcule suivante_ à partir de actuelle_, puis échange les deux. Grille stable quand actuelle_.estEgale(suivante_)."
+    note for JeuDeLaVie "grille() renvoie actuelle_. avancer() calcule suivante_ à partir de actuelle_, puis échange les deux. estTerminer() est vrai si iterationsCourante_ atteint iterationsMax_ ou si actuelle_.estEgale(suivante_)."
 
     JeuDeLaVie *-- "2" Grille : actuelle_, suivante_
     JeuDeLaVie *-- RegleCalcul : regle_
@@ -174,9 +182,19 @@ classDiagram
     class ModeGraphique {
         -float delaiSecondes_
         -BibliothequeMotifs motifs_
+        -bool enPause_
+        -int iteration_
+        -float tailleCase_
+        -sf::Vector2f origine_
+        -sf::Font police_
+        -bool policeChargee_
+        +ModeGraphique(float delaiSecondes = 0.2)
         +lancer(JeuDeLaVie& jeu) void
         -gererEvenements(sf::RenderWindow& fenetre, JeuDeLaVie& jeu) void
-        -afficher(sf::RenderWindow& fenetre, const Grille& grille) void
+        -afficher(sf::RenderWindow& fenetre, const JeuDeLaVie& jeu) void
+        -dessinerBarre(sf::RenderWindow& fenetre, const JeuDeLaVie& jeu) void
+        -avancer(JeuDeLaVie& jeu) void
+        -placerGrille(const sf::RenderWindow& fenetre, const Grille& grille) void
     }
 
     ModeGraphique *-- BibliothequeMotifs : motifs_
