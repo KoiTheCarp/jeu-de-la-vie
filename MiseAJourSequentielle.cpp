@@ -32,7 +32,7 @@ void MiseAJourSequentielle::mettreAJour(const Grille& actuelle,     //évite de 
             auto nouvelEtat = regle.calculerEtatSuivant (estVivante, voisinesVivantes); 
 
             // Écrit le résultat dans 'suivante' (sans modifier 'actuelle' pendant le tour)
-            suivante.changerEtatCellule(i, j std::move(nouvelEtat));
+            suivante.changerEtatCellule(i, j, std::move(nouvelEtat));
         }
     }
 }
