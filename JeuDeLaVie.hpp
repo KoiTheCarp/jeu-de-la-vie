@@ -46,8 +46,8 @@ class JeuDeLaVie {
         Grille actuelle_;       // Grille affichée / utilisée à l'étape courante
         Grille suivante_;       // Grille tampon calculée à l'étape suivante
         std::unique_ptr<RegleCalcul> regle_;          // Stratégie de règle (ex. : RegleConway)
-        std::unqiue_ptr<Voisinage> voisinage_;        // Stratégie de voisinage (borné / torique)
-        std::unqiue_ptr<MiseAJourGrille> miseAJour_;  // Stratégie d'exécution (séquentiel / parallèle)
+        std::unique_ptr<Voisinage> voisinage_;        // Stratégie de voisinage (borné / torique)
+        std::unique_ptr<MiseAJourGrille> miseAJour_;  // Stratégie d'exécution (séquentiel / parallèle)
         int iterationsMax_;             // Nombre maximal d'itérations autorisées
         int iterationsCourante_;        // Compteur d'itérations déjà effectuées
                   
