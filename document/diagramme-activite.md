@@ -12,7 +12,7 @@ flowchart TD
     monter --> mode{"mode ?"}
 
     mode -- console --> console["ModeConsole(dossierSortie)<br/>lancer(jeu)"]
-    console --> termC{"jeu.estTermine() ?"}
+    console --> termC{"jeu.estTerminer() ?"}
     termC -- non --> avancerC["jeu.avancer()"]
     avancerC --> sauver["FichierGrille.sauvegarderIteration<br/>(jeu.grille(), dossierSortie_, iteration)"]
     sauver --> termC
@@ -24,7 +24,7 @@ flowchart TD
     ouverte -- oui --> evts["gererEvenements(fenetre, jeu)"]
     evts --> touche{"touche liée<br/>à un motif ? (bonus)"}
     touche -- oui --> motif["motifs_.motif(touche)<br/>jeu.appliquerMotif(motif, ligne, colonne)"] --> delai
-    touche -- non --> delai{"delaiSecondes_ écoulé<br/>et !jeu.estTermine() ?"}
+    touche -- non --> delai{"delaiSecondes_ écoulé<br/>et !jeu.estTerminer() ?"}
     delai -- oui --> avancerG["jeu.avancer()"] --> afficher
     delai -- non --> afficher["afficher(fenetre, jeu.grille())"]
     afficher --> ouverte
@@ -48,5 +48,5 @@ flowchart TD
 ## Comment le lire
 
 - `●` : début ; `◉` : fin. Losange : décision. Rectangle : action.
-- `jeu.estTermine()` est vrai quand `iterationCourante_` atteint `iterationsMax_` ou quand la grille est stable.
+- `jeu.estTerminer()` est vrai quand `iterationCourante_` atteint `iterationsMax_` ou quand la grille est stable.
 - En console, la boucle s'arrête seule. En graphique, elle s'arrête quand on ferme la fenêtre ; si le jeu est terminé, la grille reste affichée sans changer.

@@ -141,7 +141,7 @@ classDiagram
         -int iterationCourante_
         +JeuDeLaVie(Grille initiale, unique_ptr~RegleCalcul~ regle, unique_ptr~Voisinage~ voisinage, unique_ptr~MiseAJourGrille~ miseAJour, int iterationsMax)
         +avancer() bool
-        +estTermine() const bool
+        +estTerminer() const bool
         +grille() const Grille&
         +appliquerMotif(const Motif& motif, int ligne, int colonne) void
     }
@@ -169,7 +169,7 @@ classDiagram
         +lancer(JeuDeLaVie& jeu) void
     }
 
-    note for ModeConsole "lancer() boucle tant que !jeu.estTermine()"
+    note for ModeConsole "lancer() boucle tant que !jeu.estTerminer()"
 
     class ModeGraphique {
         -float delaiSecondes_

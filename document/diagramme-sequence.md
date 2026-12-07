@@ -37,7 +37,7 @@ sequenceDiagram
     main->>mode: lancer(jeu)
     Note over main,mode: lancer() est virtuelle dans Mode :<br/>c'est celle de ModeConsole qui s'exécute
 
-    loop tant que !jeu.estTermine()
+    loop tant que !jeu.estTerminer()
         mode->>jeu: avancer()
         jeu->>miseAJour: mettreAJour(actuelle_, suivante_, *regle_, *voisinage_)
 
@@ -75,6 +75,6 @@ sequenceDiagram
 
 ## Ce qu'il faut retenir
 
-- `estTermine()` devient vrai quand `iterationCourante_` atteint `iterationsMax_` ou quand la grille est stable (`actuelle_.estEgale(suivante_)`).
+- `estTerminer()` devient vrai quand `iterationCourante_` atteint `iterationsMax_` ou quand la grille est stable (`actuelle_.estEgale(suivante_)`).
 - `avancer()` écrit dans `suivante_` sans toucher à `actuelle_`, puis échange les deux. Ainsi toutes les cellules sont calculées à partir de la même génération.
 - Trois appels sont polymorphes : `mettreAJour`, `compterVoisinesVivantes` et `calculerEtatSuivant`. `JeuDeLaVie` ne connaît que les classes mères (`MiseAJourGrille`, `Voisinage`, `RegleCalcul`).
