@@ -1,6 +1,7 @@
 #include "Grille.hpp"   // Définition complète de Grille
 #include "Cellule.hpp"  // Définition complète de Cellule
 #include "Motif.hpp"    // Définition complète de Motif
+#include "EtatVivant.hpp"   // Pour rendre vivantes les cellules d'un motif
 #include <utility>      // Pour std::move
 
 // Constructeur : initialise une grille
@@ -52,9 +53,10 @@ void Grille::appliquerMotif(const Motif& motif, int ligneHaut, int colonneGauche
         for(std::size_t j=0; j< mat[i].size(); ++j) {  //parcourt les colonnes du motif
             int r = ligneHaut + static_cast<int>(i);        //calcule la ligne cible
             int c = colonneGauche + static_cast<int>(j);    //calcule la colonne cible
-            if (r >= 0 && r < nbLignes_ && c >= 0 && c < nbColonnes_) {
-                    // Adapte la création d'EtatVivant / EtatMort / obstacles selon tes classes d'état
-                    // et vérifie cellule(r, c).estModifiable() si besoin.
+            // une case du motif à 1 rend la cellule vivante, sauf si elle sort de la grille ou si c'est un obstacle
+            if (mat[i][j] != 0 && r >= 0 && r < nbLignes_ && c >= 0 && c < nbColonnes_
+                    && cellule(r, c).estModifiable()) {
+                changerEtatCellule(r, c, std::make_unique<EtatVivant>());
             }
         }
     }
