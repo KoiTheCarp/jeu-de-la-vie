@@ -93,9 +93,13 @@ void ModeGraphique::gererEvenements(sf::RenderWindow& fenetre, JeuDeLaVie& jeu)
                                         // Position de la souris relative à la fenêtre (en pixels)
                                         const sf::Vector2i souris = sf::Mouse::getPosition(fenetre);
 
-                                        // Conversion pixels -> case : division entière par la taille d'une case
-                                        const int ligne = souris.y / TAILLE_CASE;
-                                        const int colonne = souris.x / TAILLE_CASE;
+                                        // Si la fenêtre a été agrandie, l'image est étirée : mapPixelToCoords
+                                        // remet la position de la souris dans les coordonnées de la grille dessinée.
+                                        const sf::Vector2f position = fenetre.mapPixelToCoords(souris);
+
+                                        // Conversion -> case : division par la taille d'une case
+                                        const int ligne = static_cast<int>(position.y) / TAILLE_CASE;
+                                        const int colonne = static_cast<int>(position.x) / TAILLE_CASE;
 
                                         // On applique le motif seulement si la souris est dans la grille
                                         const Grille& grille = jeu.grille();
