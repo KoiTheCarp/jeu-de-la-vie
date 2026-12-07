@@ -6,6 +6,10 @@
 //   ./main <fichier> graphique [délai]    mode graphique, délai en secondes entre deux itérations
 //   ./main --tests [dossier]              lance les tests unitaires (dossier « tests » par défaut)
 //
+// Options (bonus), à ajouter n'importe où après le fichier :
+//   --torique      grille torique : les bords opposés se touchent
+//   --parallele    calcul de chaque itération réparti sur plusieurs threads
+//
 // main ne contient aucune règle du jeu : il lit les arguments, assemble les objets
 // (grille, règle, voisinage, mise à jour, mode) puis lance le mode choisi.
 
@@ -16,9 +20,11 @@
 #include <memory>       // std::unique_ptr, std::make_unique
 #include <string>       // std::string, std::stoi, std::stof
 #include <utility>      // std::move
+#include <vector>       // std::vector
 
 #include "FichierGrille.hpp"
 #include "JeuDeLaVie.hpp"
+#include "MiseAJourParallele.hpp"
 #include "MiseAJourSequentielle.hpp"
 #include "Mode.hpp"
 #include "ModeConsole.hpp"
@@ -26,11 +32,12 @@
 #include "RegleConway.hpp"
 #include "TestsUnitaires.hpp"
 #include "VoisinageBorne.hpp"
+#include "VoisinageTorique.hpp"
 
 // Affiche le mode d'emploi (en cas d'arguments manquants ou faux).
 void afficherUtilisation() {
         std::cerr << "Utilisation :\n"
-                  << "  ./main <fichier> [console [n] | graphique [delai]]\n"
+                  << "  ./main <fichier> [console [n] | graphique [delai]] [--torique] [--parallele]\n"
                   << "  ./main --tests [dossier]\n";
 }
 
@@ -44,7 +51,23 @@ std::string dossierSortie(const std::string& cheminEntree) {
 // argc = nombre d'arguments (le nom du programme compte pour 1),
 // argv = les arguments sous forme de texte : argv[0] = "./main", argv[1] = le fichier, etc.
 int main(int argc, char* argv[]) {
-        if (argc < 2) {
+        // On sépare les options (« --torique », « --parallele ») des autres arguments,
+        // pour qu'elles puissent être placées n'importe où.
+        bool torique = false;
+        bool parallele = false;
+        std::vector<std::string> arguments;   // les arguments restants, dans l'ordre
+        for (int i = 1; i < argc; ++i) {
+                std::string argument = argv[i];
+                if (argument == "--torique") {
+                        torique = true;
+                } else if (argument == "--parallele") {
+                        parallele = true;
+                } else {
+                        arguments.push_back(argument);
+                }
+        }
+
+        if (arguments.empty()) {
                 afficherUtilisation();
                 return 1;
         }
@@ -53,18 +76,18 @@ int main(int argc, char* argv[]) {
         // qui n'est pas un nombre...) arrive ici. On affiche le message et on quitte
         // proprement, au lieu de laisser le programme planter.
         try {
-                std::string premier = argv[1];
+                const std::string& premier = arguments[0];
 
                 // --- Tests unitaires ---
                 if (premier == "--tests") {
-                        std::string dossierTests = (argc >= 3) ? argv[2] : "tests";
+                        std::string dossierTests = (arguments.size() >= 2) ? arguments[1] : "tests";
                         TestsUnitaires tests;
                         // Code de retour 0 = succès, 1 = au moins un test a échoué.
                         return tests.lancerTousLesTests(dossierTests) ? 0 : 1;
                 }
 
                 // --- Choix du mode ---
-                std::string nomMode = (argc >= 3) ? argv[2] : "console";
+                std::string nomMode = (arguments.size() >= 2) ? arguments[1] : "console";
 
                 // unique_ptr<Mode> : le pointeur est du type de la mère ; l'objet réel est
                 // un ModeConsole ou un ModeGraphique. Plus bas, mode->lancer(jeu) appelle
@@ -74,7 +97,7 @@ int main(int argc, char* argv[]) {
 
                 if (nomMode == "console") {
                         // stoi convertit le texte en entier (exception si ce n'est pas un nombre).
-                        iterationsMax = (argc >= 4) ? std::stoi(argv[3]) : 100;
+                        iterationsMax = (arguments.size() >= 3) ? std::stoi(arguments[2]) : 100;
                         if (iterationsMax <= 0) {
                                 std::cerr << "Le nombre d'itérations doit être positif.\n";
                                 return 1;
@@ -84,21 +107,38 @@ int main(int argc, char* argv[]) {
                         // En mode graphique, pas de limite utile : on tourne jusqu'à fermer
                         // la fenêtre ou jusqu'à ce que la grille ne bouge plus.
                         iterationsMax = std::numeric_limits<int>::max();
-                        float delai = (argc >= 4) ? std::stof(argv[3]) : 0.2f;
+                        float delai = (arguments.size() >= 3) ? std::stof(arguments[2]) : 0.2f;
                         mode = std::make_unique<ModeGraphique>(delai);
                 } else {
                         afficherUtilisation();
                         return 1;
                 }
 
+                // --- Choix des stratégies (bonus) ---
+                // Même principe que pour le mode : un pointeur vers la classe mère,
+                // et l'objet réel choisi selon les options. JeuDeLaVie ne sait pas lequel il reçoit.
+                std::unique_ptr<Voisinage> voisinage;
+                if (torique) {
+                        voisinage = std::make_unique<VoisinageTorique>();
+                } else {
+                        voisinage = std::make_unique<VoisinageBorne>();
+                }
+
+                std::unique_ptr<MiseAJourGrille> miseAJour;
+                if (parallele) {
+                        // Nombre de threads par défaut, celui de l'en-tête MiseAJourParallele.hpp.
+                        miseAJour = std::make_unique<MiseAJourParallele>();
+                } else {
+                        miseAJour = std::make_unique<MiseAJourSequentielle>();
+                }
+
                 // --- Assemblage du jeu ---
-                // La grille est lue dans le fichier, puis transférée au jeu avec les
-                // stratégies choisies : règles de Conway, voisinage borné, mise à jour séquentielle.
+                // La grille est lue dans le fichier, puis transférée au jeu avec les stratégies.
                 FichierGrille fichier;
                 JeuDeLaVie jeu(fichier.charger(premier),
                                std::make_unique<RegleConway>(),
-                               std::make_unique<VoisinageBorne>(),
-                               std::make_unique<MiseAJourSequentielle>(),
+                               std::move(voisinage),
+                               std::move(miseAJour),
                                iterationsMax);
 
                 mode->lancer(jeu);
