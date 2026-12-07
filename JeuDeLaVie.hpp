@@ -26,8 +26,8 @@ class JeuDeLaVie {
         // pour éviter toute ambiguïté sur la propriété des stratégies, tout en gardant le déplacement.
         JeuDeLaVie(const JeuDeLaVie&) = delete;
         JeuDeLaVie& operator=(const JeuDeLaVie&) = delete;
-        JeuDeLaVie(JeuDeLaVie&&) noexept = default; 
-        JeuDeLaVie& operator=(JeuDeLaVie&&) noexept = default;
+        JeuDeLaVie(JeuDeLaVie&&) noexcept = default; 
+        JeuDeLaVie& operator=(JeuDeLaVie&&) noexcept = default;
         ~JeuDeLaVie() = default;
 
         // Calcule 'suivante_' à partir de 'actuelle_', échange les deux grilles et incrémente
