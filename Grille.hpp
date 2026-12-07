@@ -31,7 +31,7 @@ class Grille {
         bool estEgale(const Grille& autre) const;    // Compare deux grilles (utile pour détecter si la simulation est stable / figée).
 
     private:
-        int nbLinges_;
+        int nbLignes_;
         int nbColonnes_;
         std::vector<std::vector<Cellule>> cellules_;    // Matrice 2D dynamique : cellules_[ligne][colonne]
 
