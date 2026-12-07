@@ -22,7 +22,7 @@ class Grille {
         ~Grille() = default;                                 // Destructeur : libère automatiquement vector et unique_ptr
 
         int nbLignes() const;
-        int nbCollones() const;
+        int nbColonnes() const;
 
         const Cellule& cellule(int ligne, int colonne) const;    // Accès en lecture seule à une cellule (utilisé par Voisinage, MiseAJourGrille, affichage)
         void changerEtatCellule(int ligne, int colonne, std::unique_ptr<EtatCellule> etat);    // Prend la propriété exclusive (std::unique_ptr) du nouvel état de la cellule.
