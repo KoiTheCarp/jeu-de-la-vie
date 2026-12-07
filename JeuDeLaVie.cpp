@@ -1,4 +1,4 @@
-#include "JeuuDeLaVie.hpp"
+#include "JeuDeLaVie.hpp"
 #include "Grille.hpp"
 #include "MiseAJourGrille.hpp"
 #include "RegleCalcul.hpp"
