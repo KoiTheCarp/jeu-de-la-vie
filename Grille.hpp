@@ -16,9 +16,9 @@ class Grille {
 
         Grille(const Grille& autre);   // Constructeur de copie : crée une nouvelle grille en clonant les états
 
-        Grille& operator=const Grille& autre);     // Affectation par copie : remplace le contenu de la grille existante
+        Grille& operator=(const Grille& autre);     // Affectation par copie : remplace le contenu de la grille existante
         Grille(Grille&& autre) noexept = default;    // Constructeur de déplacement : transfère les ressources sans copier
-        Grille& operator=Grille&& autre) noexept = default;  // Affectation par déplacement : transfère les ressources
+        Grille& operator=(Grille&& autre) noexept = default;  // Affectation par déplacement : transfère les ressources
         ~Grille() = default;                                 // Destructeur : libère automatiquement vector et unique_ptr
 
         int nbLignes() const;
