@@ -2,13 +2,13 @@
 //
 // Utilisation :
 //   ./main <fichier>                      mode console, 100 itérations au plus
-//   ./main <fichier> console [n]          mode console, n itérations au plus
-//   ./main <fichier> graphique [délai]    mode graphique, délai en secondes entre deux itérations
+//   ./main <fichier> console [n]          mode console, n itérations au plus (ou « c »)
+//   ./main <fichier> graphique [délai]    mode graphique, délai en secondes entre deux itérations (ou « g »)
 //   ./main --tests [dossier]              lance les tests unitaires (dossier « tests » par défaut)
 //
 // Options (bonus), à ajouter n'importe où après le fichier :
-//   --torique      grille torique : les bords opposés se touchent
-//   --parallele    calcul de chaque itération réparti sur plusieurs threads
+//   --torique   ou -t    grille torique : les bords opposés se touchent
+//   --parallele ou -p    calcul de chaque itération réparti sur plusieurs threads
 //
 // main ne contient aucune règle du jeu : il lit les arguments, assemble les objets
 // (grille, règle, voisinage, mise à jour, mode) puis lance le mode choisi.
@@ -37,7 +37,7 @@
 // Affiche le mode d'emploi (en cas d'arguments manquants ou faux).
 void afficherUtilisation() {
         std::cerr << "Utilisation :\n"
-                  << "  ./main <fichier> [console [n] | graphique [delai]] [--torique] [--parallele]\n"
+                  << "  ./main <fichier> [console|c [n] | graphique|g [delai]] [--torique|-t] [--parallele|-p]\n"
                   << "  ./main --tests [dossier]\n";
 }
 
@@ -58,9 +58,9 @@ int main(int argc, char* argv[]) {
         std::vector<std::string> arguments;   // les arguments restants, dans l'ordre
         for (int i = 1; i < argc; ++i) {
                 std::string argument = argv[i];
-                if (argument == "--torique") {
+                if (argument == "--torique" || argument == "-t") {
                         torique = true;
-                } else if (argument == "--parallele") {
+                } else if (argument == "--parallele" || argument == "-p") {
                         parallele = true;
                 } else {
                         arguments.push_back(argument);
@@ -95,7 +95,7 @@ int main(int argc, char* argv[]) {
                 std::unique_ptr<Mode> mode;
                 int iterationsMax = 0;
 
-                if (nomMode == "console") {
+                if (nomMode == "console" || nomMode == "c") {
                         // stoi convertit le texte en entier (exception si ce n'est pas un nombre).
                         iterationsMax = (arguments.size() >= 3) ? std::stoi(arguments[2]) : 100;
                         if (iterationsMax <= 0) {
@@ -103,7 +103,7 @@ int main(int argc, char* argv[]) {
                                 return 1;
                         }
                         mode = std::make_unique<ModeConsole>(dossierSortie(premier));
-                } else if (nomMode == "graphique") {
+                } else if (nomMode == "graphique" || nomMode == "g") {
                         // En mode graphique, pas de limite utile : on tourne jusqu'à fermer
                         // la fenêtre ou jusqu'à ce que la grille ne bouge plus.
                         iterationsMax = std::numeric_limits<int>::max();
