@@ -101,11 +101,14 @@ make
 
 Options (bonus), à ajouter à la fin de la commande : `--torique` (grille torique), `--parallele` (calcul sur plusieurs threads).
 
+Raccourcis : `c` pour `console`, `g` pour `graphique`, `-t` pour `--torique`, `-p` pour `--parallele`.
+
 Exemples :
 
 ```bash
 ./main tests/planeur_initial.txt console 10
 ./main tests/torique_planeur.txt graphique 0.1 --torique --parallele
+./main tests/torique_planeur.txt g -t -p      # la même chose en court, délai par défaut
 ```
 
 ### Fichier d'entrée
