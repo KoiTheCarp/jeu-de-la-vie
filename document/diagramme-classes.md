@@ -183,7 +183,8 @@ classDiagram
     ModeConsole ..> FichierGrille : utilise
 
     class TestsUnitaires {
-        +lancerTest(Grille initiale, Grille attendue, int n) bool
+        +lancerTest(Grille initiale, Grille attendue, int n, bool torique, bool parallele) bool
+        +lancerTousLesTests(const string& dossierTests) bool
     }
 
     TestsUnitaires ..> JeuDeLaVie : utilise

@@ -8,7 +8,7 @@ flowchart TD
     args --> charger["FichierGrille.charger(chemin)"]
     charger --> valide{"fichier lisible<br/>et valide ?"}
     valide -- non --> erreur["Afficher l'erreur"] --> finErr((◉))
-    valide -- oui --> monter["Créer JeuDeLaVie :<br/>grille initiale, RegleConway,<br/>VoisinageBorne, MiseAJourSequentielle,<br/>iterationsMax"]
+    valide -- oui --> monter["Créer JeuDeLaVie :<br/>grille initiale, RegleConway,<br/>VoisinageBorne ou VoisinageTorique (--torique),<br/>MiseAJourSequentielle ou MiseAJourParallele (--parallele),<br/>iterationsMax"]
     monter --> mode{"mode ?"}
 
     mode -- console --> console["ModeConsole(dossierSortie)<br/>lancer(jeu)"]

@@ -27,7 +27,7 @@ On a montré plus tard que le jeu de la vie peut, en théorie, faire n'importe q
 
 La grille est faite de cellules. Chaque cellule est **vivante** ou **morte**.
 
-Chaque cellule a **8 voisines** : les cases qui la touchent horizontalement, verticalement et en diagonale. Sur les bords de la grille, les cases hors de la grille ne comptent pas.
+Chaque cellule a **8 voisines** : les cases qui la touchent horizontalement, verticalement et en diagonale. Sur les bords de la grille, les cases hors de la grille ne comptent pas (sauf en grille torique, voir plus bas).
 
 ![Les 8 voisines de la cellule jaune](document/images/voisinage.png)
 
@@ -70,6 +70,14 @@ Ci-dessous, un planeur s'écrase sur un mur d'obstacles morts et se fige en carr
 
 ![Planeur arrêté par des obstacles](document/images/obstacles.gif)
 
+### Bonus : la grille torique
+
+Avec l'option `--torique`, les bords opposés de la grille se touchent, comme sur un beignet : la voisine de droite d'une case de la dernière colonne est dans la première colonne, et de même entre la première et la dernière ligne. Un planeur qui sort par un bord revient par le bord opposé au lieu de s'écraser.
+
+### Bonus : le calcul parallélisé
+
+Avec l'option `--parallele`, chaque itération est répartie sur plusieurs threads (un par cœur du processeur) : chaque thread calcule un paquet de lignes. Le résultat est exactement le même qu'en séquentiel, en plus rapide sur les grandes grilles.
+
 ## Compiler et lancer
 
 ### Installation (WSL Ubuntu)
@@ -91,10 +99,13 @@ make
 | `./main <fichier> graphique <délai>` | fenêtre graphique, `délai` secondes entre deux itérations |
 | `./main --tests` | lance les tests unitaires du dossier `tests/` |
 
-Exemple :
+Options (bonus), à ajouter à la fin de la commande : `--torique` (grille torique), `--parallele` (calcul sur plusieurs threads).
+
+Exemples :
 
 ```bash
 ./main tests/planeur_initial.txt console 10
+./main tests/torique_planeur.txt graphique 0.1 --torique --parallele
 ```
 
 ### Fichier d'entrée
@@ -133,5 +144,8 @@ Il y écrit une grille par itération, au même format que le fichier d'entrée.
 | bloc, 5 itérations | une figure stable ne change jamais |
 | planeur, 4 itérations | il a avancé d'une case en diagonale |
 | obstacles, 1 itération | rien ne naît sur un obstacle mort, un obstacle vivant isolé ne meurt pas |
+| torique : planeur, 32 itérations | sur une grille torique de 8 × 8, le planeur fait le tour et revient à sa place |
+| parallèle : planeur, 4 itérations | le calcul sur plusieurs threads donne le même résultat |
+| parallèle : obstacles, 1 itération | idem, avec des obstacles |
 
 Chaque test affiche `[OK]` ou `[ECHEC]`. Le programme renvoie `0` si tous les tests réussissent, `1` sinon.
