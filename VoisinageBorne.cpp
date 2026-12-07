@@ -4,7 +4,7 @@
 
 int VoisinageBorne::compterVoisinesVivantes(const Grille& grille, int ligne, int colonne) const{
     int compteur = 0;       //initialise à 0 la variable qui comptera les voisines vivantes.
-    const int nbLignes = grille.nbLinges();     //récupère une seule fois le nombre total de lignes de la grille
+    const int nbLignes = grille.nbLignes();     //récupère une seule fois le nombre total de lignes de la grille
     const int nbColonnes = grille.nbColonnes(); //récupère une seule fois le nombre total de colonnes de la grille
 
     // Parcourt le carré 3x3 centré sur (ligne, colonne)
