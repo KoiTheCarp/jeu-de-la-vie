@@ -14,7 +14,7 @@ class Grille {
         Grille(int nbLignes, int nbColonnes);   // Constructeur principal : crée une grille de (nbLignes x nbColonnes)
 
 
-        Grille(const Grilles& autre);   // Constructeur de copie : crée une nouvelle grille en clonant les états
+        Grille(const Grille& autre);   // Constructeur de copie : crée une nouvelle grille en clonant les états
 
         Grille& operator=const Grille& autre);     // Affectation par copie : remplace le contenu de la grille existante
         Grille(Grille&& autre) noexept = default;    // Constructeur de déplacement : transfère les ressources sans copier
